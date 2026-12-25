@@ -11,7 +11,7 @@ import {
   SignalHigh,
   SignalMedium,
   SignalLow,
-  SquareAlert,
+  OctagonAlert,
   Box,
   Layers,
   Smartphone,
@@ -89,7 +89,7 @@ export function Avatar({ user }: { user?: Person }) {
       </span>
     )
   const palette = ['#387baa', '#8660bd', '#166f65', '#b75d37', '#5166c1', '#a14977', '#647444']
-  const color = palette[[...user.name].reduce((s, c) => s + c.charCodeAt(0), 0) % palette.length]
+  const color = palette[user.name.charCodeAt(0) + user.name.length * 3 % palette.length]
   return (
     <span
       title={user.name}
@@ -126,7 +126,7 @@ export function State({ value }: { value: Status }) {
 }
 export function PriorityIcon({ value }: { value: Priority }) {
   const Icon = {
-    URGENT: SquareAlert,
+    URGENT: OctagonAlert,
     HIGH: SignalHigh,
     MEDIUM: SignalMedium,
     LOW: SignalLow,
@@ -168,3 +168,5 @@ export function Submit({ saving, children }: { saving: boolean; children: ReactN
     </button>
   )
 }
+
+

@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
+ watch:{ignored:['**/.local/**','**/dist/**']},fs:{deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/.local/**']},
     strictPort: true,
     proxy: {
       '/api': 'http://127.0.0.1:5000',
@@ -13,3 +14,4 @@ export default defineConfig({
   },
   build: { outDir: 'dist/web' },
 })
+

@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useCallback} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
 import {useQuery} from '@tanstack/react-query'
 import {Search,SlidersHorizontal,List,Columns3,CalendarDays,MessageSquare,LockKeyhole,ChevronDown,Plus,ArrowUpDown} from 'lucide-react'
@@ -40,10 +40,10 @@ export function Issues({mode}:{mode:string}){
  const board=mode==='board',mine=mode==='mine'
  const [input,search]=useState(params.get('q')||''),term=useDebounce(input)
  const [expanded,show]=useState(false)
- const change=(key:string,value:string)=>set(prev=>{const p=new URLSearchParams(prev);p.delete('page');if(value)p.set(key,value);else p.delete(key);return p},{replace:true})
+ const change=useCallback((key:string,value:string)=>set(prev=>{const p=new URLSearchParams(prev);p.delete('page');if(value)p.set(key,value);else p.delete(key);return p},{replace:true}),[set])
  const source=params.get('q')||''
  useEffect(()=>{search(source)},[source])
- useEffect(()=>{if(term!==source&&term===input)change('q',term)},[term])
+ useEffect(()=>{if(term!==source&&term===input)change('q',term)},[term,source,input,change])
  const p=new URLSearchParams(params)
  if(board)p.set('board','1')
  if(mine)p.set('assigneeId',me.user.id)
@@ -70,3 +70,4 @@ export function Issues({mode}:{mode:string}){
  {(page>1||data.total>30)&&<div className="pager"><button disabled={page===1} onClick={()=>change('page',String(page-1))}>Previous</button>Page {page}<button disabled={data.total<=page*30} onClick={()=>change('page',String(page+1))}>Next</button></div>}</div>}
  </div>
 }
+

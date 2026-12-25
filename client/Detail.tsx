@@ -8,10 +8,10 @@ import {Modal,Submit,Failure,Loading,Avatar,State,PriorityIcon,date,relative} fr
 export function options(map:Record<string,string>){return Object.entries(map).map(([key,name])=><option key={key} value={key}>{name}</option>)}
 export function Editor({options:opts,close}:{options:CreateOptions;close:()=>void}){
  const {projects,labels,members,base,open}=useSpace()
- const issue=opts.issue
+ const issue=opts.issue;const [created,setCreated]=useState(false)
  const active=projects.filter(p=>!p.archived||issue?.projectId===p.id)
  const save=useSave<Issue>(r=>{close();if(issue)open(r.id)})
- if(!active.length)return <Modal close={close} title="Create a project first"><ProjectForm done={()=>{}}/></Modal>
+ if(!active.length&&created)return <Modal title="Creating project" close={close}><Loading/></Modal>; if(!active.length)return <Modal close={close} title="Create a project first"><ProjectForm done={()=>setCreated(true)}/></Modal>
  return <Modal close={close} title={issue?'Edit '+issue.key:'Create issue'}><form onSubmit={e=>{
  e.preventDefault()
  const form=new FormData(e.currentTarget),data=Object.fromEntries(form)
@@ -69,3 +69,4 @@ export function IssueDetail({id,close}:{id:string;close:()=>void}){
  <small>Created {new Date(i.createdAt).toLocaleString()}</small><small>Updated {relative(i.updatedAt)}</small>
  </section></div>}</Modal>
 }
+
