@@ -198,7 +198,7 @@ For another deployment, provision PostgreSQL, create a free Render Node web serv
 - Build with `npm ci --include=dev && npx prisma generate && npm run build`.
 - Start with `npm run migrate && npm run seed && npm start`. Only committed migrations are applied.
 - For a schema change run `npx prisma migrate dev --name describe_change` against a development database. Review the SQL and commit the migration alongside the code. Use backwards-compatible changes and back up persistent data before destructive changes.
-- Work on a branch, run verification, push and merge into `main`. Check GitHub Actions and Render Events for the same commit. If the public Git connection does not trigger automatically, choose **Manual Deploy → Deploy latest commit** in the Render service. Verify `/ready`, sign-in and two-tab updates. Revert a faulty code commit with `git revert` and push. Schema changes may need a separate corrective migration.
+- Work on a branch, run verification, push and merge into `main`. Wait for the GitHub Actions run for that commit to pass. The current service uses a public repository URL, so choose **Manual Deploy → Deploy latest commit** in the Render service. Compare the deployed SHA with the commit on GitHub. For automatic releases, connect the GitHub provider for this repository in Render and choose [After CI Checks Pass](https://render.com/docs/deploys#configuring-auto-deploys). Verify `/ready`, sign-in and two-tab updates. Revert a faulty code commit with `git revert` and push. Schema changes may need a separate corrective migration.
 
 ### Free hosting limits
 
@@ -216,4 +216,3 @@ Email verification, password recovery, outbound email, attachments, ownership tr
 ## License
 
 [MIT](LICENSE) · Copyright 2026 Tanbir Chauhan. Inter and Lucide retain their [font](public/Inter-OFL.txt) and [icon](public/Lucide-LICENSE.txt) notices. The production bundle includes a generated third-party license report.
-

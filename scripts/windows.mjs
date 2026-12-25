@@ -25,7 +25,7 @@ function npm(command) {
 async function ready() {
   try {
     return (
-      (await fetch('http://127.0.0.1:5000/ready', { signal: AbortSignal.timeout(1300) })).ok &&
+      (await fetch('http://127.0.0.1:5000/ready', { signal: AbortSignal.timeout(5000) })).ok &&
       (await fetch('http://localhost:5173')).ok
     )
   } catch {

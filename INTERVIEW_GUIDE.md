@@ -141,4 +141,3 @@ GitHub Actions uses a disposable PostgreSQL service. Render builds React and com
 ## Practice exercise
 
 Create two issues and link them. Predict the API response to the opposite link, then inspect the Network panel and the graph test that covers it. Finally explain which operation belongs in the browser, which belongs on the server and which invariant the database protects.
-

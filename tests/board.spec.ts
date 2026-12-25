@@ -53,3 +53,19 @@ test('login, create project and issue, drag across columns and reload', async ({
   await expect(page.locator('.metrics')).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('signing out clears the cookie and protects workspace routes after reload', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/')
+  await page.getByText('Explore demo workspace').click()
+  await expect(page.locator('.ticket').first()).toBeVisible()
+  await page.getByLabel('Profile menu').click()
+  await page.getByText('Sign out').click()
+  await expect(page.getByText('Explore demo workspace')).toBeVisible({ timeout: 8500 })
+  expect((await context.cookies()).some((c) => c.name === 'devtrack')).toBe(false)
+  await page.goto('/board')
+  await expect(page.getByText('Sign in to DevTrack')).toBeVisible()
+  await expect(page.locator('.ticket')).toHaveCount(0)
+})

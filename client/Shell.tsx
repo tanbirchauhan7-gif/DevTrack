@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation, Routes, Route, Navigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import {
   PanelLeft,
   Search,
@@ -25,7 +25,7 @@ import {
   Check,
 } from 'lucide-react'
 import type { Session, Space } from '../shared/model'
-import { api, cache, Workspace, useSave, type CreateOptions } from './api'
+import { api, Workspace, type CreateOptions } from './api'
 import { Loading, Failure, Brand, Avatar, ProjectMark, Modal } from './ui'
 import { Projects, Team, Account, NameForm } from './Management'
 import { Issues, SearchDialog } from './Issues'
@@ -63,10 +63,10 @@ export function Shell({ me, workspace, change }: Props) {
   const write = workspace.role !== 'VIEWER',
     admin = ['OWNER', 'ADMIN'].includes(workspace.role)
   const demo = me.user.email.endsWith('@demo.invalid')
-  const logout = useSave(() => {
-    cache.clear()
-    cache.setQueryData(['me'], null)
-    navigate('/')
+  const logout = useMutation({
+    mutationFn: () => api('/logout', 'POST'),
+    // Discard cached workspace data without triggering a refetch with the cleared cookie.
+    onSuccess: () => window.location.replace('/'),
   })
   const close = () => set('')
   const select = (id: string) => {
@@ -100,7 +100,7 @@ export function Shell({ me, workspace, change }: Props) {
       <div className="empty">
         <Failure error={space.error} />
         <button onClick={() => space.refetch()}>Retry</button>
-        <button onClick={() => logout.mutate({ path: '/logout' })}>Sign out</button>
+        <button onClick={() => logout.mutate()}>Sign out</button>
       </div>
     )
   if (!space.data) return <Loading />
@@ -283,7 +283,7 @@ export function Shell({ me, workspace, change }: Props) {
                 Profile settings
               </button>
               <button onClick={appearance}>{theme === 'dark' ? <Sun /> : <Moon />}Switch theme</button>
-              <button onClick={() => logout.mutate({ path: '/logout' })}>
+              <button onClick={() => logout.mutate()}>
                 <LogOut />
                 Sign out
               </button>
