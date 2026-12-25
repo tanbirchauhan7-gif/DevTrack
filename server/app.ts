@@ -18,7 +18,9 @@ export function createApp() {
     }),
   )
   app.use(cors({ origin: env.APP_ORIGIN, credentials: true }))
-  app.get('/health', (_req, res) => res.json({ ok: true }))
+  app.get('/health', (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ ok: true, commit: env.RENDER_GIT_COMMIT })
+  })
   app.get('/ready', async (_req, res) => {
     await db.$queryRaw`SELECT 1`
     res.json({ ok: true })

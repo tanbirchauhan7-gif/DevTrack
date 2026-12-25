@@ -5,6 +5,10 @@ import { PrismaClient } from '@prisma/client'
 export const env = z
   .object({
     PORT: z.coerce.number().int().positive().max(65535).default(5000),
+    RENDER_GIT_COMMIT: z
+      .string()
+      .regex(/^[0-9a-f]{40}$/i)
+      .optional(),
     DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//),
     APP_ORIGIN: z.url().refine((x) => new URL(x).origin === x),
     JWT_SECRET: z

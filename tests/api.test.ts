@@ -34,6 +34,13 @@ test('workspace API with real PostgreSQL and authenticated sockets', async (t) =
     })
     await db.$disconnect()
   })
+  await t.test('health reports only process status and the optional deployment revision', async () => {
+    const response = await fetch(url + '/health')
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    const expected = env.RENDER_GIT_COMMIT ? { ok: true, commit: env.RENDER_GIT_COMMIT } : { ok: true }
+    assert.deepEqual(await response.json(), expected)
+  })
   function client() {
     let cookie = ''
     async function call(

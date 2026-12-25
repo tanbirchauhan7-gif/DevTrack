@@ -171,7 +171,7 @@ The base path is `/api`. Send JSON. Browser writes require the configured Origin
 | GET W/order | Return a topological ordering of workspace issues. |
 | GET W/overview, W/activity, W/notifications | Metrics, latest activity and personal notifications. |
 | PATCH W/notifications/:id | Mark one as read or use all as the ID. |
-| GET /health, /ready | Process health and database readiness. |
+| GET /health, /ready | Process health with the deployed commit on Render, and database readiness. |
 
 List parameters include `q`, `projectId`, `assigneeId`, `status`, `priority`, `labelId`, `due` (overdue, today, week or none), `sort` (createdAt, priority, due or position) and `page` from 1. Lists return 30 results per page. `board=1` returns all matches ordered by position. Dates use UTC. Archived projects are excluded by default and accessible through an explicit project filter.
 
@@ -198,7 +198,13 @@ For another deployment, provision PostgreSQL, create a free Render Node web serv
 - Build with `npm ci --include=dev && npx prisma generate && npm run build`.
 - Start with `npm run migrate && npm run seed && npm start`. Only committed migrations are applied.
 - For a schema change run `npx prisma migrate dev --name describe_change` against a development database. Review the SQL and commit the migration alongside the code. Use backwards-compatible changes and back up persistent data before destructive changes.
-- Work on a branch, run verification, push and merge into `main`. Wait for the GitHub Actions run for that commit to pass. The current service uses a public repository URL, so choose **Manual Deploy → Deploy latest commit** in the Render service. Compare the deployed SHA with the commit on GitHub. For automatic releases, connect the GitHub provider for this repository in Render and choose [After CI Checks Pass](https://render.com/docs/deploys#configuring-auto-deploys). Verify `/ready`, sign-in and two-tab updates. Revert a faulty code commit with `git revert` and push. Schema changes may need a separate corrective migration.
+
+### Release a change
+
+1. Push a feature branch, review the pull request and merge it into `main`. [DevTrack CI](https://github.com/tanbirchauhan7-gif/DevTrack/actions/workflows/ci.yml) runs again on the new `main` commit.
+2. Render follows `main` through its GitHub integration with [After CI Checks Pass](https://render.com/docs/deploys#configuring-auto-deploys) enabled. A failed check blocks automatic deployment. Fix the failure and push the correction. No manual deploy or deploy hook is needed.
+3. When Render reports **Live**, compare the `commit` in [health](https://devtrack-orbit.onrender.com/health) with the full GitHub commit SHA. Check [database readiness](https://devtrack-orbit.onrender.com/ready), sign in and move a card with two tabs open.
+4. To undo a faulty release, use `git revert` and merge the revert through the same workflow. Schema changes may need a separate corrective migration.
 
 ### Free hosting limits
 
