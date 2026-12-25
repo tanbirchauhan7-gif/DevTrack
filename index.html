@@ -1,1 +1,42 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>DevTrack</title><link rel="icon" href="/mark.svg"/></head><body><div id="root"></div><script type="module" src="/client/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#455ede" />
+    <meta
+      name="description"
+      content="Track software projects, plan work on a shared Kanban board and follow issue dependencies with DevTrack."
+    />
+    <meta property="og:title" content="DevTrack · Projects and issues" />
+    <meta
+      property="og:description"
+      content="Explore a sample engineering workspace with live issue updates, project progress and task dependencies."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/tanbirchauhan7-gif/DevTrack/main/docs/board.png"
+    />
+    <title>DevTrack · Projects and issues</title>
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+  </head>
+  <body style="margin: 0">
+    <div id="root">
+      <div
+        role="status"
+        style="
+          font: 14px system-ui;
+          min-height: 100dvh;
+          display: grid;
+          place-content: center;
+          text-align: center;
+          color: #525766;
+        "
+      >
+        <img src="/mark.svg" width="34" alt="" style="margin: 0 auto 12px" />Opening DevTrack…
+      </div>
+    </div>
+    <script type="module" src="/client/main.tsx"></script>
+  </body>
+</html>

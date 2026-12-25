@@ -57,6 +57,9 @@ export function Shell({ me, workspace, change }: Props) {
   const navigate = useNavigate()
   const location = useLocation()
   const current = pages.find((p) => location.pathname === '/' + p[0]) || pages[4]
+  useEffect(() => {
+    document.title = current[1] + ' · DevTrack'
+  }, [current])
   const write = workspace.role !== 'VIEWER',
     admin = ['OWNER', 'ADMIN'].includes(workspace.role)
   const demo = me.user.email.endsWith('@demo.invalid')

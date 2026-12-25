@@ -1,10 +1,25 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { demo } from '../shared/model'
-import { Brand, Submit, Failure } from './ui'
+import { Brand, Submit, Failure, Startup } from './ui'
 import { useSave } from './api'
 export function Auth() {
   const [register, set] = useState(false)
   const save = useSave()
+  useEffect(() => {
+    document.title = (register ? 'Create account' : 'Sign in') + ' · DevTrack'
+  }, [register])
+  if (save.isPending)
+    return (
+      <Startup
+        message={
+          register
+            ? 'Creating your account…'
+            : save.variables.body === demo
+              ? 'Preparing your demo workspace…'
+              : 'Signing in…'
+        }
+      />
+    )
   return (
     <main className="auth grid place-items-center min-h-dvh">
       <section>

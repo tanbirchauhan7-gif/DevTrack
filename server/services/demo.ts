@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import bcrypt from 'bcryptjs'
-import { db } from '../config.js'
+import { db, check } from '../config.js'
 import { demo, labelDefaults, day, type Status, type Priority } from '../../shared/model.js'
 const projects = [
   ['Atlas Web', 'Redesign the customer portal and improve navigation for larger accounts.', 18],
@@ -239,6 +239,12 @@ export async function createDemo(template = false) {
   const hash = template ? await bcrypt.hash(demo.password, 12) : '!'
   return db.$transaction(
     async (tx) => {
+      if (!template) {
+        // A single template lock bounds simultaneous allocations, even across processes.
+        await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = 'demo-template' FOR UPDATE`
+        const active = await tx.workspace.count({ where: { demoExpires: { gt: new Date() } } })
+        check(active < 400, 429, 'Demo capacity reached. Please try again later.')
+      }
       const users = team.map((name, index) => ({
         id: id + '-u' + index,
         name,

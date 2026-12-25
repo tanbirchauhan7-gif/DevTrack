@@ -1,4 +1,4 @@
-import { useRef, useEffect, type ReactNode } from 'react'
+import { useRef, useEffect, useState, type ReactNode } from 'react'
 import {
   X,
   LoaderCircle,
@@ -31,6 +31,27 @@ export function Loading() {
   return (
     <div className="empty">
       <LoaderCircle className="animate-spin" /> Loading…
+    </div>
+  )
+}
+export function Startup({ message = 'Opening DevTrack…' }: { message?: string }) {
+  const [slow, set] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => set(true), 3000)
+    return () => clearTimeout(timer)
+  }, [])
+  return (
+    <div className="startup" role="status">
+      <Brand />
+      <div>
+        <LoaderCircle className="animate-spin" />
+        {message}
+      </div>
+      {slow && (
+        <p>
+          The free server may be waking up. The first visit after inactivity can take about a minute.
+        </p>
+      )}
     </div>
   )
 }

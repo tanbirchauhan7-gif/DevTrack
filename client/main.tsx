@@ -4,7 +4,7 @@ import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, cache, ApiError } from './api'
 import { Auth } from './Auth'
-import { Failure, Loading } from './ui'
+import { Failure, Startup } from './ui'
 import { Shell } from './Shell'
 import type { Session } from '../shared/model'
 import '@fontsource-variable/inter/index.css'
@@ -32,7 +32,7 @@ function App() {
         <button onClick={() => session.refetch()}>Retry</button>
       </div>
     )
-  if (session.isLoading) return <Loading />
+  if (session.isLoading) return <Startup />
   if (!session.data) return <Auth />
   const workspace = session.data.workspaces.find((w) => w.id === selected) || session.data.workspaces[0]
   return (

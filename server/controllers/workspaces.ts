@@ -9,7 +9,7 @@ export const date = z.iso
   .nullable()
 const projectInput = z.object({
   name,
-  description: z.string().trim().max(2000).default(''),
+  description: z.string().trim().max(2000).optional(),
   deadline: date.optional(),
 })
 export async function space({ tx, wid, role }: Context) {

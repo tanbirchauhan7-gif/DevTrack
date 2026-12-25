@@ -15,7 +15,19 @@ const limit = rateLimit({
   legacyHeaders: false,
   message: { message: 'Too many attempts. Try again in 15 minutes.' },
 })
-router.post('/register', limit, auth.signIn(true))
+const writes = rateLimit({
+  windowMs: 60000,
+  limit: 55,
+  skip: (req) => req.method === 'GET' || req.method === 'HEAD',
+  message: { message: 'Too many changes. Please try again in a minute.' },
+})
+router.use(writes)
+const registrations = rateLimit({
+  windowMs: 3600000,
+  limit: 8,
+  message: { message: 'Registration limit reached. Try again later.' },
+})
+router.post('/register', registrations, limit, auth.signIn(true))
 router.post('/login', limit, auth.signIn(false))
 router.post('/logout', auth.logout)
 router.get('/me', (req, res, next) => {
