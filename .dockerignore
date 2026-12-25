@@ -1,0 +1,12 @@
+.git
+.local
+.env*
+node_modules
+dist
+*.log
+docs
+test-results
+playwright-report
+coverage
+*.key
+*.pem

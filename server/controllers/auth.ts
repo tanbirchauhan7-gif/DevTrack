@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express'
-import {demo} from '../../shared/model.js'
-import {createDemo,pruneDemos} from '../services/demo.js'
+import { demo } from '../../shared/model.js'
+import { createDemo, pruneDemos } from '../services/demo.js'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { z } from 'zod'
@@ -27,9 +27,9 @@ export const signIn =
   async (req, res) => {
     const data = credentials.parse(req.body)
     let id: string
-    const isDemo=data.email===demo.email
-if (register) {
- check(!isDemo&&!data.email.endsWith('@demo.invalid'),400,'Reserved email address.')
+    const isDemo = data.email === demo.email
+    if (register) {
+      check(!isDemo && !data.email.endsWith('@demo.invalid'), 400, 'Reserved email address.')
       const display = name.parse(req.body.name)
       const user = await db.user.create({
         data: {
@@ -53,13 +53,13 @@ if (register) {
         401,
         'Incorrect email or password.',
       )
-      id = isDemo?await createDemo():user.id
- if(isDemo)void pruneDemos().catch(()=>console.error('Demo cleanup deferred'))
+      id = isDemo ? await createDemo() : user.id
+      if (isDemo) void pruneDemos().catch(() => console.error('Demo cleanup deferred'))
     }
     res
-      .cookie('devtrack', jwt.sign({ sub: id }, env.JWT_SECRET, { expiresIn: isDemo?'1d':'7d' }), {
+      .cookie('devtrack', jwt.sign({ sub: id }, env.JWT_SECRET, { expiresIn: isDemo ? '1d' : '7d' }), {
         ...cookie,
-        maxAge: isDemo?86400000:604800000,
+        maxAge: isDemo ? 86400000 : 604800000,
       })
       .json({ ok: true })
   }
@@ -91,7 +91,13 @@ export const editProfile: RequestHandler = async (req, res) => {
   )
 }
 export const createWorkspace: RequestHandler = async (req, res) => {
- check(!(await db.user.findUniqueOrThrow({where:{id:res.locals.uid}})).email.endsWith('@demo.invalid'),403,'Create a personal account to add workspaces.')
+  check(
+    !(await db.user.findUniqueOrThrow({ where: { id: res.locals.uid } })).email.endsWith(
+      '@demo.invalid',
+    ),
+    403,
+    'Create a personal account to add workspaces.',
+  )
   res.json(
     await db.workspace.create({
       data: {
@@ -116,4 +122,3 @@ export const accept: RequestHandler = async (req, res) => {
   req.app.get('events')?.to(workspaceId).emit('changed')
   res.json({ id: workspaceId })
 }
-

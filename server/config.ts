@@ -13,7 +13,7 @@ export const env = z
       .refine((x) => !x.startsWith('REPLACE')),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   })
-  .parse(process.env)
+  .parse({ ...process.env, APP_ORIGIN: process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL })
 export const production = env.NODE_ENV === 'production'
 if (production && !env.APP_ORIGIN.startsWith('https://'))
   throw Error('HTTPS origin required in production')
