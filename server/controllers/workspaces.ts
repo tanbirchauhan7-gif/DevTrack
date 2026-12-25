@@ -1,7 +1,7 @@
 import {z} from 'zod'
 import {roles} from '../../shared/model.js'
 import {check,person} from '../config.js'
-import {type Context,access} from '../middleware.js'
+import {type Context} from '../middleware.js'
 import {name,email} from './auth.js'
 export const date=z.iso.date().transform(v=>new Date(v)).nullable()
 const projectInput=z.object({name,description:z.string().trim().max(2000).default(''),deadline:date.optional()})
@@ -11,7 +11,7 @@ export async function space({tx,wid,role}:Context){
  const labels=await tx.label.findMany({where,orderBy:{name:'asc'}})
  const projects=await tx.project.findMany({where,orderBy:{name:'asc'},include:{_count:{select:{issues:true}}}})
  const completed=await tx.issue.groupBy({by:['projectId'],where:{...where,status:'DONE'},_count:true})
- const invitations=access.admin.includes(role as 'ADMIN'|'OWNER')?await tx.invitation.findMany({where:{...where,expiresAt:{gt:new Date()}}}):[]
+ const invitations=(role==='ADMIN'||role==='OWNER')?await tx.invitation.findMany({where:{...where,expiresAt:{gt:new Date()}}}):[]
  return {members,labels,invitations,projects:projects.map(p=>({...p,total:p._count.issues,done:completed.find(c=>c.projectId===p.id)?._count||0}))}
 }
 export async function rename({tx,wid,req,record}:Context){
@@ -31,7 +31,7 @@ export async function project({tx,wid,req,record}:Context){
  return result
 }
 function assignedRole({req,role}:Context){
- const next=z.enum(roles).parse(req.body?.role)
+ const next=z.enum(['OWNER','ADMIN','MEMBER','VIEWER']).parse(req.body?.role)
  check(next!=='OWNER'&&(role==='OWNER'||next!=='ADMIN'),403,'Only owners can grant admin access. Ownership is fixed.')
  return next
 }
@@ -60,3 +60,4 @@ export async function changeRole(ctx:Context){
  await record('changed '+member.user.name+' to '+roles[next])
  return tx.membership.update({where,data:{role:next}})
 }
+
